@@ -1,4 +1,4 @@
-import { CATEGORIES } from '../../../lib/categories'
+import { CATEGORIES, LOCATIONS } from '../../../lib/categories'
 import { db, HttpError, post, requireUser } from '../../../lib/server'
 
 export default post(async (req) => {
@@ -14,6 +14,8 @@ export default post(async (req) => {
   if (!Number.isFinite(price) || price < 0.01 || price > 1e9) throw new HttpError(400, 'Invalid starting price')
   if (![24, 48, 72, 168].includes(hours)) throw new HttpError(400, 'Invalid duration')
 
+  const location = String(req.body.location ?? 'Other')
+  if (!LOCATIONS.includes(location)) throw new HttpError(400, 'Invalid town')
   if (!CATEGORIES.includes(category)) throw new HttpError(400, 'Invalid category')
 
   const { data, error } = await db
@@ -23,6 +25,7 @@ export default post(async (req) => {
       title,
       description,
       category,
+      location,
       starting_price: price,
       current_price: price,
       end_time: new Date(Date.now() + hours * 3600_000).toISOString(),

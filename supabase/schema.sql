@@ -12,6 +12,7 @@ create table public.auctions (
   title text not null check (char_length(title) between 1 and 100),
   description text not null check (char_length(description) between 1 and 2000),
   category text not null default 'Other',
+  location text not null default 'Other',
   starting_price numeric(18,7) not null check (starting_price > 0),
   current_price numeric(18,7) not null,
   highest_bidder_id uuid references public.users(id),
