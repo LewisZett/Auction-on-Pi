@@ -2,13 +2,14 @@ import Layout from '../components/Layout'
 
 const STEPS = [
   ['Sign in', 'Open the app in the Pi Browser and tap Sign in. There is no separate password.'],
-  ['Find an item', 'Search by keyword, category or town. Tap Watch to keep an item handy on this phone.'],
+  ['Find an item', 'Search by keyword, category or country. Tap Watch to keep an item handy on this phone.'],
   ['Bid', 'Your first bid must be at least the starting price. Later bids must beat the current price.'],
   ['Win and pay', 'When the timer ends, the highest bidder opens the item and pays in Pi.'],
-  ['Sell', 'Choose Sell an item, add a photo, category, town, starting price and duration.'],
+  ['Sell', 'Choose Sell an item, add a photo, category, country, city, starting price and duration.'],
 ]
 
 const FAQS = [
+  ['Where can I buy from?', 'Listings can come from any country. Check where an item is, and how you would get it, before you bid.'],
   ['Can I bid on my own item?', 'No.'],
   ['How long does an auction run?', '24, 48 or 72 hours, or 7 days. The seller chooses.'],
   ['Are sellers paid automatically?', 'Not yet. Payments currently go to the Auction on Pi app wallet.'],

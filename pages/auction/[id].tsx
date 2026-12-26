@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/router'
 import Layout from '../../components/Layout'
 import { supabase } from '../../lib/supabase'
+import { place } from '../../lib/categories'
 import { api, payForAuction, signIn } from '../../lib/pi'
 
 export default function AuctionDetail() {
@@ -138,7 +139,7 @@ export default function AuctionDetail() {
           {/* Auction Details */}
           <div className="mb-6">
             <p className="text-gray-600 mb-4">{auction.description}</p>
-            <p className="text-sm text-gray-500 mb-4">{auction.category} · {auction.location}</p>
+            <p className="text-sm text-gray-500 mb-4">{[auction.category, place(auction)].filter(Boolean).join(' · ')}</p>
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <h3 className="font-semibold">Current Price</h3>
