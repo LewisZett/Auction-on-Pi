@@ -2,24 +2,23 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Layout from '../components/Layout'
 import { supabase } from '../lib/supabase'
-import { authenticateWithPi } from '../lib/auth'
+import { signIn } from '../lib/pi'
 
 export default function Home() {
-  const [auctions, setAuctions] = useState([])
+  const [auctions, setAuctions] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [authenticated, setAuthenticated] = useState(false)
 
   useEffect(() => {
     fetchAuctions()
-    checkAuth()
   }, [])
 
-  async function checkAuth() {
+  async function handleSignIn() {
     try {
-      const auth = await authenticateWithPi()
-      setAuthenticated(!!auth)
+      await signIn()
+      setAuthenticated(true)
     } catch (error) {
-      console.error('Error checking authentication:', error)
+      alert((error as Error).message)
     }
   }
 
@@ -31,8 +30,8 @@ export default function Home() {
           *,
           auction_images (*)
         `)
-        .eq('status', 'active')
-        .order('created_at', { ascending: false })
+        .order('end_time', { ascending: false })
+        .limit(60)
 
       if (error) throw error
       setAuctions(data || [])
@@ -47,14 +46,18 @@ export default function Home() {
     <Layout>
       <div className="bg-white rounded-lg shadow p-6">
         <div className="flex justify-between items-center mb-6">
-          <h2 className="text-2xl font-bold">Active Auctions</h2>
-          {authenticated && (
+          <h2 className="text-2xl font-bold">Auctions</h2>
+          {authenticated ? (
             <Link
               href="/create"
               className="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700"
             >
               Create Auction
             </Link>
+          ) : (
+            <button onClick={handleSignIn} className="bg-indigo-600 text-white px-4 py-2 rounded-md">
+              Sign in with Pi
+            </button>
           )}
         </div>
 
@@ -76,6 +79,7 @@ export default function Home() {
                     <h3 className="font-bold text-lg mb-2">{auction.title}</h3>
                     <p className="text-gray-600 line-clamp-2 mb-2">{auction.description}</p>
                     <p className="text-indigo-600 font-bold">Current Price: π {auction.current_price}</p>
+                    {new Date(auction.end_time).getTime() <= Date.now() && <p className="text-sm text-gray-500">Ended</p>}
                   </div>
                 </div>
               </Link>

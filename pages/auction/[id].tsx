@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/router'
 import Layout from '../../components/Layout'
 import { supabase } from '../../lib/supabase'
-import { authenticateWithPi } from '../../lib/auth'
-import ImageUpload from '../../components/ImageUpload'
+import { api, payForAuction, signIn } from '../../lib/pi'
 
 export default function AuctionDetail() {
   const router = useRouter()
@@ -72,42 +71,25 @@ export default function AuctionDetail() {
     setSubmitting(true)
 
     try {
-      // Authenticate with Pi Network
-      const auth = await authenticateWithPi()
-      if (!auth) throw new Error('Authentication failed')
-
-      const amount = parseFloat(bidAmount)
-      if (amount <= auction.current_price) {
-        throw new Error('Bid must be higher than current price')
-      }
-
-      // Create bid
-      const { error: bidError } = await supabase
-        .from('bids')
-        .insert([
-          {
-            auction_id: id,
-            amount: amount,
-            bidder_id: auth.user.id
-          }
-        ])
-
-      if (bidError) throw bidError
-
-      // Update auction current price
-      const { error: updateError } = await supabase
-        .from('auctions')
-        .update({ current_price: amount })
-        .eq('id', id)
-
-      if (updateError) throw updateError
-
-      // Refresh auction data
-      fetchAuction()
+      const { accessToken } = await signIn()
+      await api(`/api/auctions/${id}/bid`, { amount: bidAmount }, accessToken)
+      await fetchAuction()
       setBidAmount('')
     } catch (error) {
       console.error('Error placing bid:', error)
       alert('Error placing bid: ' + (error as Error).message)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  async function handlePay() {
+    setSubmitting(true)
+    try {
+      await payForAuction(auction)
+      await fetchAuction()
+    } catch (error) {
+      alert((error as Error).message)
     } finally {
       setSubmitting(false)
     }
@@ -169,13 +151,13 @@ export default function AuctionDetail() {
           </div>
 
           {/* Bid Form */}
-          {timeLeft !== 'Auction ended' && (
+          {new Date(auction.end_time).getTime() > Date.now() && (
             <form onSubmit={handleBid} className="mb-6">
               <div className="flex gap-4">
                 <input
                   type="number"
                   step="0.01"
-                  min={auction.current_price + 0.01}
+                  min="0.01"
                   required
                   value={bidAmount}
                   onChange={(e) => setBidAmount(e.target.value)}
@@ -193,6 +175,18 @@ export default function AuctionDetail() {
             </form>
           )}
 
+          {new Date(auction.end_time).getTime() <= Date.now() && auction.highest_bidder_id && (
+            <div className="mb-6">
+              {auction.paid_at ? (
+                <p className="font-semibold text-green-700">Paid</p>
+              ) : (
+                <button onClick={handlePay} disabled={submitting} className="bg-indigo-600 text-white px-4 py-2 rounded-md">
+                  I won: pay π {auction.current_price}
+                </button>
+              )}
+            </div>
+          )}
+
           {/* Bid History */}
           <div>
             <h2 className="text-xl font-bold mb-4">Bid History</h2>
@@ -203,7 +197,7 @@ export default function AuctionDetail() {
                   .map((bid: any) => (
                     <div key={bid.id} className="flex justify-between items-center py-2 border-b">
                       <div>
-                        <span className="font-semibold">{bid.users.pi_username}</span>
+                        <span className="font-semibold">{bid.users?.pi_username}</span>
                         <span className="text-gray-500 text-sm ml-2">
                           {new Date(bid.created_at).toLocaleString()}
                         </span>

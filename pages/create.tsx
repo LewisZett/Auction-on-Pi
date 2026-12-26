@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/router'
 import Layout from '../components/Layout'
 import { supabase } from '../lib/supabase'
+import { api, signIn } from '../lib/pi'
 
 export default function CreateAuction() {
   const router = useRouter()
@@ -13,32 +14,30 @@ export default function CreateAuction() {
     duration_hours: '24',
   })
 
+  const [image, setImage] = useState<File | null>(null)
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setLoading(true)
 
     try {
-      const start_time = new Date()
-      const end_time = new Date(start_time.getTime() + parseInt(formData.duration_hours) * 60 * 60 * 1000)
+      const { accessToken } = await signIn()
+      const { id } = await api<{ id: string }>('/api/auctions', formData, accessToken)
 
-      const { data, error } = await supabase
-        .from('auctions')
-        .insert([
-          {
-            title: formData.title,
-            description: formData.description,
-            starting_price: parseFloat(formData.starting_price),
-            current_price: parseFloat(formData.starting_price),
-            start_time,
-            end_time,
-            status: 'active'
-          }
-        ])
-
-      if (error) throw error
-      router.push('/')
+      if (image) {
+        try {
+          const url = `/api/auctions/${id}/image`
+          const { path, token } = await api<{ path: string; token: string }>(url, { type: image.type }, accessToken)
+          const { error } = await supabase.storage.from('auction-images').uploadToSignedUrl(path, token, image)
+          if (error) throw error
+          await api(url, { path }, accessToken)
+        } catch (error) {
+          alert('Auction created, but the image failed: ' + (error as Error).message)
+        }
+      }
+      router.push(`/auction/${id}`)
     } catch (error) {
-      console.error('Error creating auction:', error)
+      alert((error as Error).message)
     } finally {
       setLoading(false)
     }
@@ -98,6 +97,16 @@ export default function CreateAuction() {
                 <option value="72">72 hours</option>
                 <option value="168">7 days</option>
               </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Photo (optional, max 5 MB)</label>
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="mt-1 block w-full text-sm text-gray-500"
+                onChange={(e) => setImage(e.target.files?.[0] ?? null)}
+              />
             </div>
 
             <button
