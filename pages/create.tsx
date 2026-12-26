@@ -3,7 +3,7 @@ import { useRouter } from 'next/router'
 import Layout from '../components/Layout'
 import { supabase } from '../lib/supabase'
 import { api, signIn } from '../lib/pi'
-import { CATEGORIES, LOCATIONS } from '../lib/categories'
+import { CATEGORIES, countryOptions } from '../lib/categories'
 
 export default function CreateAuction() {
   const router = useRouter()
@@ -14,7 +14,8 @@ export default function CreateAuction() {
     starting_price: '',
     duration_hours: '24',
     category: 'Other',
-    location: 'Other',
+    country: '',
+    location: '',
   })
 
   const [image, setImage] = useState<File | null>(null)
@@ -89,16 +90,30 @@ export default function CreateAuction() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">Town</label>
+              <label className="block text-sm font-medium text-gray-700">Country where the item is</label>
               <select
+                required
+                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
+                value={formData.country}
+                onChange={(e) => setFormData({ ...formData, country: e.target.value })}
+              >
+                <option value="">Choose a country</option>
+                {countryOptions().map((c) => (
+                  <option key={c.code} value={c.code}>{c.name}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700">City or town</label>
+              <input
+                type="text"
+                required
+                maxLength={60}
                 className="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
                 value={formData.location}
                 onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-              >
-                {LOCATIONS.map((town) => (
-                  <option key={town}>{town}</option>
-                ))}
-              </select>
+              />
             </div>
 
             <div>

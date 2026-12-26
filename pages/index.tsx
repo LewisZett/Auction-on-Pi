@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/router'
 import Layout from '../components/Layout'
 import { supabase } from '../lib/supabase'
-import { CATEGORIES, LOCATIONS, timeLeft } from '../lib/categories'
+import { CATEGORIES, countryOptions, place, timeLeft } from '../lib/categories'
 
 const TABS = [['live', 'Live'], ['ended', 'Ended'], ['watching', 'Watching']]
 
@@ -22,7 +22,7 @@ export default function Home() {
   const [auctions, setAuctions] = useState<any[]>([])
   const [watched, setWatched] = useState<string[]>([])
   const [search, setSearch] = useState('')
-  const [location, setLocation] = useState('')
+  const [country, setCountry] = useState('')
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
   const [, tick] = useState(0)
@@ -59,7 +59,7 @@ export default function Home() {
   const shown = inTab.filter(
     (a) =>
       (!category || a.category === category) &&
-      (!location || a.location === location) &&
+      (!country || a.country === country) &&
       (!term || `${a.title} ${a.description}`.toLowerCase().includes(term))
   )
   // Live items closing soonest come first
@@ -84,14 +84,14 @@ export default function Home() {
         />
 
         <select
-          aria-label="Town"
-          value={location}
-          onChange={(e) => setLocation(e.target.value)}
+          aria-label="Country"
+          value={country}
+          onChange={(e) => setCountry(e.target.value)}
           className="w-full rounded-full border border-gray-300 bg-white px-5 py-3"
         >
-          <option value="">All towns</option>
-          {LOCATIONS.map((town) => (
-            <option key={town}>{town}</option>
+          <option value="">Worldwide</option>
+          {countryOptions().map((c) => (
+            <option key={c.code} value={c.code}>{c.name}</option>
           ))}
         </select>
 
@@ -151,7 +151,7 @@ export default function Home() {
                   <div className="p-3">
                     <h3 className="font-semibold text-sm line-clamp-2">{a.title}</h3>
                     <p className="text-purple-800 font-bold">π {a.current_price}</p>
-                    <p className="text-xs text-gray-500">{timeLeft(a.end_time)} · {a.location}</p>
+                    <p className="text-xs text-gray-500">{[timeLeft(a.end_time), place(a)].filter(Boolean).join(' · ')}</p>
                   </div>
                 </Link>
                 <button onClick={() => toggleWatch(a.id)} className="w-full border-t py-2 text-sm">
