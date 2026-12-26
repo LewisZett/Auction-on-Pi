@@ -3,6 +3,7 @@ import { useRouter } from 'next/router'
 import Layout from '../components/Layout'
 import { supabase } from '../lib/supabase'
 import { api, signIn } from '../lib/pi'
+import { CATEGORIES } from '../lib/categories'
 
 export default function CreateAuction() {
   const router = useRouter()
@@ -12,6 +13,7 @@ export default function CreateAuction() {
     description: '',
     starting_price: '',
     duration_hours: '24',
+    category: 'Other',
   })
 
   const [image, setImage] = useState<File | null>(null)
@@ -70,6 +72,19 @@ export default function CreateAuction() {
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Category</label>
+              <select
+                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
+                value={formData.category}
+                onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+              >
+                {CATEGORIES.map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
             </div>
 
             <div>

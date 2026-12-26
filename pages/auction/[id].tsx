@@ -58,7 +58,7 @@ export default function AuctionDetail() {
         .single()
 
       if (error) throw error
-      setAuction(data)
+      setAuction({ ...data, auction_images: [data.auction_images ?? []].flat() })
     } catch (error) {
       console.error('Error fetching auction:', error)
     } finally {
