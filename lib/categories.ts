@@ -3,6 +3,11 @@ export const CATEGORIES = [
   'Hardware & Tools', 'Clothing & Accessories', 'Business & Industrial', 'Sports & Toys', 'Other',
 ]
 
+export const LOCATIONS = [
+  'Harare', 'Bulawayo', 'Mutare', 'Gweru', 'Kwekwe', 'Kadoma', 'Masvingo', 'Chinhoyi',
+  'Marondera', 'Rusape', 'Victoria Falls', 'Other',
+]
+
 export function timeLeft(end: string) {
   const ms = new Date(end).getTime() - Date.now()
   if (ms <= 0) return 'Ended'

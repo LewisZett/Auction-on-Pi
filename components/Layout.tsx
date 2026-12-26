@@ -13,6 +13,7 @@ const LINKS = [
   ['/?tab=ended', 'Ended auctions'],
   ['/?tab=watching', 'Watched items'],
   ['/create', 'Sell an item'],
+  ['/how-it-works', 'How it works'],
 ]
 
 export default function Layout({ children, title = 'Auction on Pi' }: LayoutProps) {

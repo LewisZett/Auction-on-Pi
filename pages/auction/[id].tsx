@@ -138,6 +138,7 @@ export default function AuctionDetail() {
           {/* Auction Details */}
           <div className="mb-6">
             <p className="text-gray-600 mb-4">{auction.description}</p>
+            <p className="text-sm text-gray-500 mb-4">{auction.category} · {auction.location}</p>
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <h3 className="font-semibold">Current Price</h3>
